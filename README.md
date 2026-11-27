@@ -47,8 +47,8 @@ deja en el PATH del equipo: abrís una terminal nueva y escribís `prune`. No ti
 doble clic, Windows pide permiso de administrador y listo.
 
 ```powershell
-msiexec /i P-Rune-Core_0.1.2_x64.msi /qn              # sin ventanas, para desplegarlo
-msiexec /i P-Rune-Core_0.1.2_x64.msi ADDTOPATH=0      # sin tocar el PATH
+msiexec /i P-Rune-Core_0.2.0_x64.msi /qn              # sin ventanas, para desplegarlo
+msiexec /i P-Rune-Core_0.2.0_x64.msi ADDTOPATH=0      # sin tocar el PATH
 ```
 
 Se quita desde "Aplicaciones instaladas", y con eso sale también del PATH.
@@ -92,6 +92,7 @@ prune dns                          # DNS de cada conexión; `prune dns set cloud
 prune proxy                        # proxy de tu usuario; `prune proxy auto off`
 prune wu                           # Windows Update; `prune wu pause 7`, `prune wu hours 9 23`
 prune restore create               # punto de restauración
+prune update                       # busca una versión nueva de Core y la instala
 ```
 
 `prune --help` y `prune <comando> --help` muestran todo, en tu idioma.
@@ -118,6 +119,31 @@ prune restore create               # punto de restauración
   nombraste, y van sin cifrar salvo que pidas `--doh`.
 - **Idiomas:** español, inglés, portugués, francés, alemán, italiano, chino, japonés y ruso,
   ayuda incluida (`--lang` o `PRUNE_LANG`; por defecto, el de Windows).
+
+## Actualizarlo
+
+```bash
+prune update            # dice si hay una versión nueva, muestra las notas y la instala
+prune update --check    # solo dice si hay una
+```
+
+Antes de instalar, Windows pide confirmar que sos vos (Windows Hello o la contraseña, en el
+diálogo de Windows). Eso no se saltea con `-y` ni con `--json`: `prune update` necesita a
+alguien frente a la PC, así que no sirve desde un script sin nadie ni desde una sesión sin
+escritorio.
+
+- **Instalado con el MSI:** corre el instalador nuevo. Pide una terminal de administrador
+  (o `sudo prune update`), porque el instalador se guarda donde solo los administradores
+  pueden tocarlo.
+- **El exe del zip:** reemplaza `prune.exe` en la carpeta donde esté, con tus permisos. El
+  exe anterior queda al lado como `prune.exe.old` y se borra en la corrida siguiente.
+- **Aviso:** `prune status` y la interfaz interactiva avisan cuando hay una versión nueva.
+  Para eso Core consulta a GitHub como mucho una vez por día, sin mandar nada sobre vos ni
+  sobre la PC. Con `--json` no consulta nunca, y con la variable `PRUNE_NO_UPDATE_CHECK=1`
+  tampoco.
+
+Las versiones anteriores a la 0.2.0 no tienen `prune update`: para pasar a esta hay que
+bajar el instalador o el zip una vez más.
 
 ## El historial
 
@@ -161,6 +187,11 @@ deshacer desde la otra.
   viene adentro del exe; nunca un id o una ruta escritos a mano.
 - **El PATH se edita con cuidado:** `prune path` agrega o quita solo su propia entrada y deja
   el resto como estaba. Al PATH de todo el equipo solo va una carpeta de Program Files.
+- **Actualizaciones firmadas:** `prune update` solo instala lo que está firmado con la clave
+  del proyecto (la misma de la app de escritorio) y cuya firma cubre la versión anunciada,
+  así un paquete viejo no pasa por nuevo. Se verifica en memoria antes de escribir nada,
+  el instalador se guarda en una carpeta que solo pueden tocar los administradores, y antes
+  de instalar Windows confirma la identidad de quien está frente a la PC.
 - DLLs solo desde `System32`.
 
 Para reportar una vulnerabilidad, ver [SECURITY.md](SECURITY.md).
